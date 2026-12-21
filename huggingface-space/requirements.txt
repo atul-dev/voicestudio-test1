@@ -1,0 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+transformers>=5.10
+accelerate
+huggingface_hub
+safetensors
+soundfile
+pydub
+psutil
+numpy

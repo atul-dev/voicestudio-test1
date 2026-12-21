@@ -7,45 +7,56 @@ VoiceStudio has two parts:
 | Part | What it is | Where it runs for free |
 |------|------------|------------------------|
 | Web UI | React app (just files) | **GitHub Pages** or Cloudflare Pages |
-| Backend | Python + PyTorch AI models (needs several GB RAM) | **Hugging Face Spaces** (free CPU) |
+| Voice models | Python + PyTorch (needs several GB RAM) | **Hugging Face Spaces**, free Gradio Space |
 
 GitHub Pages and Cloudflare Pages can only host files, so they **cannot run the AI models**.
-On its own the web page just shows "Retry". You need the backend on Hugging Face as well.
+On its own the web page just shows "Retry".
 
-## Step 1 – Backend on Hugging Face Spaces (free)
+## Step 1 – Try it free on Hugging Face Spaces (Gradio)
+
+The free Hugging Face plan only offers **Gradio** and **Static** Spaces, so this runs
+VoiceStudio's default voice engine, **OmniVoice**, with the Gradio app that ships in the
+VoiceStudio repo. You get voice cloning (upload a short clip), voice design (describe a
+voice), and 600+ languages, but not the full VoiceStudio desktop interface.
 
 1. Sign up at https://huggingface.co and click **New Space**.
-2. Name it (e.g. `voicestudio`), choose **Docker → Blank**, hardware **CPU basic (free)**.
-3. Upload the two files from [`huggingface-space/`](huggingface-space/) (`Dockerfile` and `README.md`).
-4. In the Space **Settings → Variables and secrets**, add a **secret** `OMNIVOICE_API_KEY`
-   with a long random value (this is your password).
-5. Wait for it to build (pulling the image takes a while). Your backend URL is
-   `https://<your-hf-username>-voicestudio.hf.space`.
+2. Pick **Gradio** as the SDK (any template, **Blank** is fine), hardware **CPU basic · Free**.
+3. Upload everything in [`huggingface-space/`](huggingface-space/), keeping the folders:
+   `app.py`, `requirements.txt`, `README.md`, `LICENSE` and the whole `omnivoice/` folder.
+   (Easiest: **Files → Add file → Upload files**, then drag the files and the folder in.)
+4. Wait for **Running**. The first start installs packages and downloads about 4 GB of
+   models, so it takes several minutes.
 
-That URL alone already serves the full app, so you can try VoiceStudio right there.
-The free CPU is slow, and the Space sleeps after ~48 h without use; files you make are lost on restart.
+Tested on CPU: a sentence takes about 30 s to generate, and cloning with automatic
+transcription about 60 s. It uses about 7 GB of memory, which fits the free 16 GB.
+The Space sleeps after ~48 h without visits and wakes up when someone opens it.
+Optional: add the Space variable `NO_ASR=1` to skip the Whisper transcriber (it starts
+faster, but you type the reference clip's words yourself).
 
-## Step 2 – Web UI on GitHub Pages (optional, nicer address)
+## Step 2 – Full VoiceStudio web UI on GitHub Pages (needs the full backend)
+
+The GitHub Pages site is the complete VoiceStudio interface, but it needs the **full
+VoiceStudio backend**, which only runs as a Docker container. The free Gradio Space above
+is **not** that backend. Run it on your own computer
+(`docker run ... ghcr.io/debpalash/voicestudio:stable`, see the VoiceStudio README) or on a
+host that supports Docker, and set `OMNIVOICE_ALLOWED_ORIGINS=https://atul-dev.github.io` on it.
 
 1. Run the workflow once (step 3) so the `gh-pages` branch exists, then set repo **Settings → Pages → Source: Deploy from a branch → `gh-pages` / (root)**.
 2. Repo **Settings → Secrets and variables → Actions → Variables**: add `BACKEND_URL`
-   = your Space URL from step 1.
+   = the address of your full backend.
 3. Run the **Deploy VoiceStudio web UI to GitHub Pages** workflow (Actions tab), or push to `main`.
 4. Open `https://atul-dev.github.io/voicestudio-test1/` and enter your API key when asked.
 
 You can also point the page at any backend without rebuilding:
-`https://atul-dev.github.io/voicestudio-test1/?backend=https://YOUR-SPACE.hf.space`
+`https://atul-dev.github.io/voicestudio-test1/?backend=https://YOUR-BACKEND`
 (remembered in that browser).
-
-The Space's `Dockerfile` already allows requests from `https://atul-dev.github.io`
-(`OMNIVOICE_ALLOWED_ORIGINS`). If you use another domain (e.g. Cloudflare Pages), add it there, comma-separated.
 
 ### Cloudflare Pages instead
 
 Same idea: the web UI is a static folder. Run the build steps from
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) and upload `upstream/frontend/dist`
 with `npx wrangler pages deploy upstream/frontend/dist`. Then add your `*.pages.dev` address to
-`OMNIVOICE_ALLOWED_ORIGINS` in the Space.
+`OMNIVOICE_ALLOWED_ORIGINS` on the backend.
 
 ## License
 
