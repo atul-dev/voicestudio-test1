@@ -14,6 +14,12 @@ import logging
 import os
 from typing import Any, Dict
 
+# Hugging Face sets SPACES_ZERO_GPU on ZeroGPU hardware. `spaces` must be
+# imported before torch touches CUDA.
+ZERO_GPU = bool(os.environ.get("SPACES_ZERO_GPU"))
+if ZERO_GPU:
+    import spaces
+
 import numpy as np
 import torch
 
@@ -24,25 +30,37 @@ from omnivoice.utils.dtype import tts_dtype_name
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s: %(message)s")
 
 CHECKPOINT = os.environ.get("OMNIVOICE_MODEL", "k2-fsa/OmniVoice")
-# Hugging Face sets SPACES_ZERO_GPU on ZeroGPU hardware.
-ZERO_GPU = bool(os.environ.get("SPACES_ZERO_GPU"))
 # Whisper auto-transcribes your reference clip for voice cloning. Set the
 # Space variable NO_ASR=1 to skip it (you then type the reference text yourself).
 LOAD_ASR = os.environ.get("NO_ASR") != "1"
 
-if ZERO_GPU or torch.cuda.is_available():
-    device, dtype = "cuda", torch.float16
-else:
-    device, dtype = "cpu", getattr(torch, tts_dtype_name("cpu"))
+ASR_MODEL = "openai/whisper-large-v3-turbo"
 
-print(f"Loading {CHECKPOINT} on {device} (ZeroGPU={ZERO_GPU}) ...", flush=True)
-model = OmniVoice.from_pretrained(
-    CHECKPOINT,
-    device_map=device,
-    dtype=dtype,
-    allow_tokenizer_fallback=True,
-    load_asr=LOAD_ASR,
-)
+if ZERO_GPU:
+    # ZeroGPU has no GPU at start-up, so newer transformers cannot place
+    # weights straight onto "cuda". Load on the CPU, then move the module:
+    # `spaces` defers that move until a request gets a GPU.
+    print(f"Loading {CHECKPOINT} for ZeroGPU ...", flush=True)
+    model = OmniVoice.from_pretrained(
+        CHECKPOINT, device_map="cpu", dtype=torch.float16,
+        allow_tokenizer_fallback=True, load_asr=False,
+    )
+    model.to("cuda")
+    if LOAD_ASR:
+        # Whisper (reference-clip transcription) stays on the CPU.
+        from transformers import pipeline as hf_pipeline
+
+        model._asr_pipe = hf_pipeline(
+            "automatic-speech-recognition", model=ASR_MODEL, dtype=torch.float32, device="cpu"
+        )
+else:
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.float16 if device == "cuda" else getattr(torch, tts_dtype_name("cpu"))
+    print(f"Loading {CHECKPOINT} on {device} ...", flush=True)
+    model = OmniVoice.from_pretrained(
+        CHECKPOINT, device_map=device, dtype=dtype,
+        allow_tokenizer_fallback=True, load_asr=LOAD_ASR,
+    )
 sampling_rate = model.sampling_rate
 print("Model loaded.", flush=True)
 
@@ -100,8 +118,6 @@ def _gen_core(
 
 
 if ZERO_GPU:
-    import spaces
-
     generate_fn = spaces.GPU(duration=120)(_gen_core)
 else:
     generate_fn = _gen_core
