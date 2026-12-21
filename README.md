@@ -27,7 +27,7 @@ The free CPU is slow, and the Space sleeps after ~48 h without use; files you ma
 
 ## Step 2 – Web UI on GitHub Pages (optional, nicer address)
 
-1. Repo **Settings → Pages → Source: GitHub Actions**.
+1. Run the workflow once (step 3) so the `gh-pages` branch exists, then set repo **Settings → Pages → Source: Deploy from a branch → `gh-pages` / (root)**.
 2. Repo **Settings → Secrets and variables → Actions → Variables**: add `BACKEND_URL`
    = your Space URL from step 1.
 3. Run the **Deploy VoiceStudio web UI to GitHub Pages** workflow (Actions tab), or push to `main`.
