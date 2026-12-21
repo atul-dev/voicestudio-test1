@@ -1,0 +1,1 @@
+import{i as e,n as t,r as n,t as r}from"./media-player-B_pxUoST.js";import{ku as i}from"./index-CTZFSvci.js";var a=i();function o({src:i,...o}){return(0,a.jsx)(t,{...o,src:e(i),viewType:`audio`,load:`eager`,autoPlay:!0,className:`hidden`,children:(0,a.jsx)(r,{loaders:n,className:`hidden`})})}export{o as default};

@@ -1,0 +1,1 @@
+import{Uo as e,Wo as t,ll as n}from"./index-CTZFSvci.js";function r(r){let i=t();return n(i.stores.location,e(r,i))}export{r as t};

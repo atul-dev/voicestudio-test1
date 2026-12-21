@@ -1,0 +1,1 @@
+import{t as e}from"./queryOptions-Dfvzj6n2.js";import{Dl as t}from"./index-CTZFSvci.js";import{t as n}from"./project-library-25Dtq8th.js";var r=e({queryKey:[`projects`],queryFn:({signal:e})=>t(`/projects`,{signal:e})}),i=e({queryKey:[`longform-projects`],queryFn:n.list});export{i as n,r as t};
