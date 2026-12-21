@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoiceStudio online</title>
+  <meta name="description" content="Clone a voice or design one from a description, in 600+ languages. Free, in the browser." />
+  <link rel="icon" href="studio/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { color-scheme: dark; --bg:#141217; --panel:#1d1a21; --line:#2e2934; --text:#eeeaf2; --muted:#a59cae; --accent:#e0779f; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { max-width:1100px; margin:0 auto; padding:28px 20px 12px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand img { width:36px; height:36px; }
+    h1 { font-size:1.45rem; margin:0; letter-spacing:-0.01em; }
+    .sub { color:var(--muted); margin:2px 0 0; font-size:.95rem; }
+    nav a { color:var(--text); text-decoration:none; border:1px solid var(--line); padding:7px 14px; border-radius:8px; font-size:.9rem; margin-left:6px; }
+    nav a:hover { border-color:var(--accent); }
+    nav a.primary { background:var(--accent); border-color:var(--accent); color:#1a1016; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:8px 20px 40px; }
+    .note { color:var(--muted); font-size:.9rem; margin:0 0 12px; }
+    .frame { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    iframe { display:block; width:100%; height:1500px; border:0; }
+    footer { max-width:1100px; margin:0 auto; padding:0 20px 32px; color:var(--muted); font-size:.85rem; }
+    footer a { color:var(--muted); }
+    @media (max-width:640px) { nav a { margin:0 6px 0 0; } iframe { height:1900px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="studio/favicon.svg" alt="" />
+      <div>
+        <h1>VoiceStudio online</h1>
+        <p class="sub">Clone a voice or design one from a description, in 600+ languages.</p>
+      </div>
+    </div>
+    <nav>
+      <a class="primary" href="https://huggingface.co/spaces/kirupika26/voicestudio-test1" target="_blank" rel="noopener">Open full screen</a>
+      <a href="https://github.com/debpalash/VoiceStudio" target="_blank" rel="noopener">VoiceStudio on GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <p class="note">Runs on a free shared GPU on Hugging Face. The first request after a quiet period can take a minute while it wakes up.
+      If you see a GPU limit message, use <strong>Open full screen</strong> and sign in to Hugging Face for more free GPU time.</p>
+    <div class="frame">
+      <iframe src="https://kirupika26-voicestudio-test1.hf.space/?__theme=dark" title="VoiceStudio voice generator"
+        allow="microphone; clipboard-write" loading="eager"></iframe>
+    </div>
+  </main>
+  <footer>
+    Powered by OmniVoice, the default engine of <a href="https://github.com/debpalash/VoiceStudio">VoiceStudio</a> (AGPL-3.0).
+    The full VoiceStudio interface is at <a href="studio/">/studio/</a>; it needs your own VoiceStudio backend (Docker).
+  </footer>
+</body>
+</html>

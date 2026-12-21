@@ -53,11 +53,16 @@ jobs:
           # Load it before any app script.
           sed -i 's#<head>#<head><script src="./backend-config.js"></script>#' "$DIST/index.html"
           grep -q backend-config.js "$DIST/index.html"
-          touch "$DIST/.nojekyll"
+          # Site layout: the landing page (embeds the free Hugging Face Space)
+          # at the root, the full VoiceStudio UI under /studio/.
+          mkdir -p site
+          cp -r "$DIST" site/studio
+          cp web/index.html site/index.html
+          touch site/.nojekyll
 
       # Publish to the gh-pages branch (no Actions artifact storage needed).
       - name: Publish to gh-pages branch
-        working-directory: upstream/frontend/dist
+        working-directory: site
         run: |
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"

@@ -52,10 +52,13 @@ host that supports Docker, and set `OMNIVOICE_ALLOWED_ORIGINS=https://atul-dev.g
 2. Repo **Settings → Secrets and variables → Actions → Variables**: add `BACKEND_URL`
    = the address of your full backend.
 3. Run the **Deploy VoiceStudio web UI to GitHub Pages** workflow (Actions tab), or push to `main`.
-4. Open `https://atul-dev.github.io/voicestudio-test1/` and enter your API key when asked.
+4. Open `https://atul-dev.github.io/voicestudio-test1/studio/` and enter your API key when asked.
+
+The site's home page, `https://atul-dev.github.io/voicestudio-test1/`, embeds the free
+Hugging Face Space from Step 1 ([`web/index.html`](web/index.html)), so it works without the full backend.
 
 You can also point the page at any backend without rebuilding:
-`https://atul-dev.github.io/voicestudio-test1/?backend=https://YOUR-BACKEND`
+`https://atul-dev.github.io/voicestudio-test1/studio/?backend=https://YOUR-BACKEND`
 (remembered in that browser).
 
 ### Cloudflare Pages instead
