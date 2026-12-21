@@ -20,15 +20,22 @@ VoiceStudio repo. You get voice cloning (upload a short clip), voice design (des
 voice), and 600+ languages, but not the full VoiceStudio desktop interface.
 
 1. Sign up at https://huggingface.co and click **New Space**.
-2. Pick **Gradio** as the SDK (any template, **Blank** is fine), hardware **CPU basic · Free**.
+2. Pick **Gradio** as the SDK (any template, **Blank** is fine). Hardware: **ZeroGPU** if it is
+   offered (much faster), otherwise **CPU basic · Free**. The same files work on both.
 3. Upload everything in [`huggingface-space/`](huggingface-space/), keeping the folders:
    `app.py`, `requirements.txt`, `README.md`, `LICENSE` and the whole `omnivoice/` folder.
    (Easiest: **Files → Add file → Upload files**, then drag the files and the folder in.)
 4. Wait for **Running**. The first start installs packages and downloads about 4 GB of
    models, so it takes several minutes.
 
-Tested on CPU: a sentence takes about 30 s to generate, and cloning with automatic
-transcription about 60 s. It uses about 7 GB of memory, which fits the free 16 GB.
+Tested on CPU: a sentence takes about 15–30 s to generate, and cloning with automatic
+transcription about 45–60 s, using about 7 GB of memory. On ZeroGPU each request borrows a
+GPU for a few seconds (the OmniVoice authors run their own Space this way); ZeroGPU gives
+each visitor a daily GPU-time quota.
+
+**No storage bucket or persistent storage is needed.** The models download to the Space's
+built-in disk when it starts. They are downloaded again after a restart, which only costs a
+few minutes of start-up time.
 The Space sleeps after ~48 h without visits and wakes up when someone opens it.
 Optional: add the Space variable `NO_ASR=1` to skip the Whisper transcriber (it starts
 faster, but you type the reference clip's words yourself).

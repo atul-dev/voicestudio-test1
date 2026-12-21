@@ -14,4 +14,4 @@ Voice cloning and voice design with OmniVoice, the default engine of
 [VoiceStudio](https://github.com/debpalash/VoiceStudio), on the free CPU tier.
 The `omnivoice/` folder is copied from VoiceStudio (version 0.6.2-beta.1) (AGPL-3.0).
 
-The first start downloads the models (a few minutes). On the free CPU, a short sentence takes roughly 30–60 seconds.
+Runs on ZeroGPU (fast) or CPU basic (roughly 15–60 s per sentence). The first start downloads the models (a few minutes); no storage bucket is needed.

@@ -1,6 +1,7 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-torch
-torchaudio
+# CUDA build of PyTorch: works on ZeroGPU and also on CPU-only hardware.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.8.0
+torchaudio==2.8.0
 transformers>=5.10
 accelerate
 huggingface_hub
