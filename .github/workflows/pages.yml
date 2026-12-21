@@ -1,0 +1,72 @@
+name: Deploy VoiceStudio web UI to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      voicestudio_ref:
+        description: "VoiceStudio tag or branch to build"
+        default: "v0.6.1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  VOICESTUDIO_REF: ${{ inputs.voicestudio_ref || 'v0.6.1' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch VoiceStudio source
+        run: git clone --depth 1 --branch "$VOICESTUDIO_REF" https://github.com/debpalash/VoiceStudio upstream
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: upstream/package.json
+
+      - name: Build the web UI
+        working-directory: upstream
+        run: |
+          bun install --frozen-lockfile
+          cd electron
+          # Relative base so it works under https://<user>.github.io/<repo>/
+          bunx vite build --config vite.web.config.ts --base ./
+
+      - name: Add backend config
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          DIST=upstream/frontend/dist
+          sed "s#__BACKEND_URL__#${BACKEND_URL}#" web/backend-config.js > "$DIST/backend-config.js"
+          # Load it before any app script.
+          sed -i 's#<head>#<head><script src="./backend-config.js"></script>#' "$DIST/index.html"
+          grep -q backend-config.js "$DIST/index.html"
+          touch "$DIST/.nojekyll"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: upstream/frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
